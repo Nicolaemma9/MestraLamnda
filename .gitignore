@@ -1,46 +1,23 @@
-# ==========================================
-# IGNORAR VARIABLES DE ENTORNO SECRETO
-# ==========================================
-.env
-
-# ==========================================
-# IGNORAR ENTORNOS VIRTUALES
-# ==========================================
-venv/
-env/
-.venv/
-
-# ==========================================
-# IGNORAR ARCHIVOS TEMPORALES DE PYTHON
-# ==========================================
+# Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+venv/
+.venv/
+env/
+.ipynb_checkpoints/
 
-# ==========================================
-# IGNORAR BASES DE DATOS LOCALES Y LOGS
-# ==========================================
-batch/mlflow.db
-*.db
-*.sqlite3
-*.sqlite
+# Node
+node_modules/
 *.log
 
-# ==========================================
-# IGNORAR DATOS DE DESARROLLO Y CONTENEDORES
-# ==========================================
-data/postgres/
-data/datalake/
-batch/mlruns/
-data/raw/*.dat
-data/raw/*.atr
-data/raw/*.xws
+# Datos / salidas pesadas (ajusta según tu proyecto)
+data/raw/
+*.zip
+*.tar.gz
 
-# ==========================================
-# IDEs Y ARCHIVOS DE SISTEMA
-# ==========================================
-.vscode/
-.idea/
+# Sistema
 .DS_Store
 Thumbs.db
+
+# Entorno
+.env
