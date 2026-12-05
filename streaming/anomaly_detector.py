@@ -11,6 +11,7 @@ Este módulo implementa la Speed Layer de la Arquitectura Lambda.
 """
 
 import json
+import math
 import os
 import time
 import pandas as pd
@@ -40,6 +41,35 @@ DB_CONFIG = {
 
 # Parámetros del modelo
 WINDOW_SIZE = 100  # Debe coincidir con el entrenamiento en batch/train_model.py
+
+def validate_ecg_message(data):
+    """Valida el formato esperado antes de usar el mensaje en la ventana."""
+    if not isinstance(data, dict):
+        return False, "el mensaje debe ser un objeto JSON"
+
+    required_fields = ("patient_id", "ecg_value", "timestamp")
+    missing_fields = [field for field in required_fields if field not in data]
+    if missing_fields:
+        return False, f"faltan campos obligatorios: {', '.join(missing_fields)}"
+
+    patient_id = data["patient_id"]
+    if not isinstance(patient_id, str) or not patient_id.strip():
+        return False, "patient_id debe ser texto no vacío"
+
+    ecg_value = data["ecg_value"]
+    if isinstance(ecg_value, bool) or not isinstance(ecg_value, (int, float)):
+        return False, "ecg_value debe ser numérico"
+    try:
+        if not math.isfinite(ecg_value):
+            return False, "ecg_value debe ser finito"
+    except (OverflowError, TypeError, ValueError):
+        return False, "ecg_value debe ser finito"
+
+    timestamp = data["timestamp"]
+    if not isinstance(timestamp, str) or not timestamp.strip():
+        return False, "timestamp debe ser texto no vacío"
+
+    return True, None
 
 # --- GESTIÓN DE MODELO ---
 def load_latest_model():
@@ -164,6 +194,11 @@ def run_anomaly_detector():
     try:
         for message in consumer:
             data = message.value
+            is_valid, rejection_reason = validate_ecg_message(data)
+            if not is_valid:
+                print(f"⚠️ Mensaje ECG rechazado: {rejection_reason}.")
+                continue
+
             p_id = data['patient_id']
             val = data['ecg_value']
             ts = data['timestamp']
